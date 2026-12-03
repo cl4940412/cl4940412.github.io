@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>8週重訓紀錄與進步追蹤</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.08rem; display: flex; justify-content: space-between; align-items: center; }
+    .pill {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .week-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .week-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .week-btn.active {
+      background: var(--accent);
+      color: #062033;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 14px 0;
+    }
+    .day-tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .day-tab.active {
+      border-color: var(--accent);
+      background: var(--card-2);
+      color: var(--accent);
+    }
+    .banner {
+      margin: 10px 14px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border-left: 4px solid var(--accent);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .banner.deload {
+      border-left-color: var(--warn);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .rpe-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .banner.deload .rpe-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warn);
+    }
+    .preset-details {
+      margin: 10px 14px 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .preset-summary {
+      list-style: none;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preset-summary::-webkit-details-marker { display: none; }
+    .preset-body {
+      padding: 0 12px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .preset-note {
+      color: var(--muted);
+      margin: 8px 0;
+      line-height: 1.4;
+    }
+    .preset-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      gap: 8px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .preset-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 6px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 2px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .mini-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .mini-btn.highlight {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--accent-2);
+      color: #86efac;
+      font-weight: 700;
+    }
+    .mini-btn.viz-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+    .mini-btn.danger-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .viz-panel {
+      margin: 10px 14px 0;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+    }
+    .viz-panel.open {
+      display: block;
+    }
+    .viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .viz-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .viz-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .viz-select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+    .viz-ex-block {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .viz-ex-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-track {
+      height: 14px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bar-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .viz-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 8px;
+      font-size: 0.84rem;
+    }
+    .container { padding: 10px 14px; display: flex; flex-direction: column; gap: 12px; }
+    .ex-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .ex-title { font-weight: 700; font-size: 0.96rem; }
+    .ex-meta { color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
+    .variant-select {
+      margin-top: 8px;
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+    .compare-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      font-size: 0.78rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .pos { color: var(--accent-2); font-weight: 700; }
+    .neg { color: var(--danger); font-weight: 700; }
+    .flat { color: var(--muted); }
+    .sets-table { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .set-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 42px;
+      gap: 6px;
+      align-items: center;
+    }
+    .set-label { font-size: 0.8rem; color: var(--muted); text-align: center; font-weight: 600; }
+    .num-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    .num-input:focus { outline: none; border-color: var(--accent); }
+    .done-btn {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .done-btn.checked {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #052e16;
+    }
+    .card-actions {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .timer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #020617;
+      border-top: 1px solid var(--border);
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+    .timer-val { font-size: 1.08rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #062033;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span>8週重訓進度追蹤</span>
+      <span class="pill" id="weekPill">W1 基準(RPE7.5)</span>
+    </h1>
+    <div class="week-strip" id="weekStrip"></div>
+  </header>
+
+  <div class="day-tabs">
+    <button class="day-tab active" data-day="A" onclick="selectDay('A')">訓練日 A</button>
+    <button class="day-tab" data-day="B" onclick="selectDay('B')">訓練日 B</button>
+    <button class="day-tab" data-day="C" onclick="selectDay('C')">訓練日 C</button>
+  </div>
+
+  <div class="banner" id="weekBanner"></div>
+
+  <details class="preset-details" id="presetPanel">
+    <summary class="preset-summary">
+      <span>⚙️ 初始預設重量（可點擊展開編輯）</span>
+      <span>▼</span>
+    </summary>
+    <div class="preset-body">
+      <div class="preset-note">
+        推估基準：深蹲 60kg×8、硬舉 70kg×6–8、臥推 40kg×8（W1 以 RPE 7.5 抓保留約 2.5 下餘裕）。修改數值後會自動儲存，點擊「帶入預設第一周重量」或各動作的「帶入預設重量」即可套用。
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div style="margin-top:8px;display:flex;gap:8px;">
+        <button class="mini-btn" onclick="resetDefaultPresets()">恢復系統推估值</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="toolbar">
+    <button class="mini-btn highlight" onclick="applyDefaultWeek1()">帶入預設第一周重量</button>
+    <button class="mini-btn viz-btn" onclick="toggleVizPanel()">📊 週次/動作視覺化比較</button>
+    <button class="mini-btn" onclick="copyLastWeek()">帶入上週重量</button>
+    <button class="mini-btn danger-btn" onclick="clearCurrentWeek()">清除本週所有資料</button>
+    <button class="mini-btn" onclick="exportData()">匯出備份 JSON</button>
+    <button class="mini-btn" onclick="document.getElementById('importFile').click()">匯入備份</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+  </div>
+
+  <section class="viz-panel" id="vizPanel">
+    <div class="viz-header">
+      <span class="viz-title">📊 不同週次 × 同訓練日各動作差異比較</span>
+      <button class="mini-btn" onclick="toggleVizPanel()">收合</button>
+    </div>
+    <div class="viz-controls">
+      <select class="viz-select" id="vizDaySelect" onchange="renderVisualization()">
+        <option value="A">訓練日 A</option>
+        <option value="B">訓練日 B</option>
+        <option value="C">訓練日 C</option>
+      </select>
+      <select class="viz-select" id="vizMetricSelect" onchange="renderVisualization()">
+        <option value="vol">總訓練量 (kg)</option>
+        <option value="maxW">單組最大重量 (kg)</option>
+        <option value="e1rm">預估 1RM (kg)</option>
+      </select>
+    </div>
+    <div id="vizContent"></div>
+  </section>
+
+  <div class="container" id="exerciseList"></div>
+
+  <div class="timer-bar">
+    <div>
+      <div style="font-size:0.72rem;color:var(--muted)">組間休息計時</div>
+      <div class="timer-val" id="timerDisplay">00:00</div>
+    </div>
+    <div class="timer-btns">
+      <button class="btn-ghost" onclick="startRest(60)">60s</button>
+      <button class="btn-ghost" onclick="startRest(90)">90s</button>
+      <button class="btn-ghost" onclick="addRest(10)">+10s</button>
+      <button class="btn-ghost" onclick="addRest(15)">+15s</button>
+      <button class="btn-ghost" onclick="addRest(30)">+30s</button>
+      <button class="btn-primary" onclick="stopRest()">停止</button>
+    </div>
+  </div>
+
+  <script>
+    const WEEKS = [
+      { w: 1, label: 'W1', rpeSummary: 'W1 基準(RPE7.5)', deload: false, note: '建立基準重量與動作控制，每組保留約 2.5 下餘裕。' },
+      { w: 2, label: 'W2', rpeSummary: 'W2 累積(RPE8)', deload: false, note: '微幅增加重量或次數，維持穩定技術與節奏。' },
+      { w: 3, label: 'W3', rpeSummary: 'W3 累積(RPE8.5)', deload: false, note: '提高訓練量與強度，注意關節與疲勞累積。' },
+      { w: 4, label: 'W4', rpeSummary: 'W4 驗收(RPE9)', deload: false, note: '第一階段驗收週，檢視主項重量與次數突破。' },
+      { w: 5, label: 'W5', rpeSummary: 'W5 突破(RPE8.5)', deload: false, note: '進入第二循環，重新累積並尋找突破空間。' },
+      { w: 6, label: 'W6', rpeSummary: 'W6 突破(RPE9)', deload: false, note: '強度推升，嚴格執行組間休息時間。' },
+      { w: 7, label: 'W7', rpeSummary: 'W7 衝刺(RPE9.5)', deload: false, note: '最高強度衝刺週，注意熱身與安全保護。' },
+      { w: 8, label: 'W8', rpeSummary: 'W8 減量(降重15%/砍半組)', deload: true, note: '減量恢復週：重量約降 15%、組數減半，徹底消除疲勞。' }
+    ];
+
+    const PROGRAM = {
+      A: {
+        title: '訓練日 A：下肢力量・水平推拉・中束&三頭',
+        items: [
+          { id: 'A1', name: '1. 槓鈴背蹲舉 (力量主項)', sets: 4, repMin: 5, repMax: 8, reps: '5–8下', rest: 165, restText: '休 150–180s' },
+          { id: 'A2', name: '2. 平板啞鈴臥推', sets: 4, repMin: 8, repMax: 12, reps: '8–12下', rest: 90, restText: '休 90s（目標 3–4組）' },
+          { id: 'A3', name: '3. 坐姿划船', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
+          { id: 'A4A', name: '4A. 啞鈴側平舉 (中束)', sets: 3, repMin: 12, repMax: 15, reps: '12–15下', rest: 0, restText: '接 4B 不休' },
+          { id: 'A4B', name: '4B. 繩索三頭肌下壓 (三頭補強)', sets: 3, repMin: 10, repMax: 15, reps: '10–15下', rest: 75, restText: '做完休 75s' }
+        ]
+      },
+      B: {
+        title: '訓練日 B：後側鏈力量・垂直拉・腿推・後束&二頭',
+        items: [
+          { id: 'B1', name: '1. 羅馬尼亞硬舉 RDL (力量主項)', sets: 4, repMin: 6, repMax: 8, reps: '6–8下', rest: 150, restText: '休 150s（目標 3–4組）' },
+          { id: 'B2', name: '2. 滑輪下拉', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
+          { id: 'B3', name: '3. 腿推機', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
+          { id: 'B4A', name: '4A. 反向飛鳥 (後束)', sets: 3, repMin: 12, repMax: 15, reps: '12–15下', rest: 0, restText: '接 4B 不休' },
+          { id: 'B4B', name: '4B. 啞鈴二頭肌彎舉 (二頭補強)', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 75, restText: '做完休 75s' }
+        ]
+      },
+      C: {
+        title: '訓練日 C：上肢推舉力量・划船・單邊下肢・肩部微調',
+        items: [
+          { id: 'C1', name: '1. 上肢力量主項', sets: 4, repMin: 6, repMax: 8, reps: '6–8下', rest: 150, restText: '休 150s', options: ['槓鈴臥推', '站姿槓鈴肩推'] },
+          { id: 'C2', name: '2. 划船訓練', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s', options: ['單手啞鈴划船', '器械划船'] },
+          { id: 'C3', name: '3. 單邊下肢訓練', sets: 3, repMin: 8, repMax: 10, reps: '每側 8–10下', rest: 105, restText: '休 90–120s', options: ['保加利亞分腿蹲', '啞鈴弓步蹲'] },
+          { id: 'C4', name: '4. 肩部微調（視恢復擇一）', sets: 2, repMin: 12, repMax: 15, reps: '12–15下', rest: 60, restText: '休 60s', options: ['側平舉', '反向飛鳥'] }
+        ]
+      }
+    };
+
+    const DEFAULT_PRESET_WEIGHTS = {
+      'A1': { label: 'A1 槓鈴背蹲舉', w: 57.5 },
+      'A2': { label: 'A2 平板啞鈴臥推（單手）', w: 14 },
+      'A3': { label: 'A3 坐姿划船', w: 35 },
+      'A4A': { label: 'A4A 啞鈴側平舉（單手）', w: 5 },
+      'A4B': { label: 'A4B 繩索三頭肌下壓', w: 15 },
+      'B1': { label: 'B1 羅馬尼亞硬舉 RDL', w: 60 },
+      'B2': { label: 'B2 滑輪下拉', w: 40 },
+      'B3': { label: 'B3 腿推機', w: 80 },
+      'B4A': { label: 'B4A 反向飛鳥（單手）', w: 5 },
+      'B4B': { label: 'B4B 啞鈴二頭肌彎舉（單手）', w: 7.5 },
+      'C1_槓鈴臥推': { label: 'C1 槓鈴臥推', w: 40 },
+      'C1_站姿槓鈴肩推': { label: 'C1 站姿槓鈴肩推', w: 25 },
+      'C2_單手啞鈴划船': { label: 'C2 單手啞鈴划船', w: 15 },
+      'C2_器械划船': { label: 'C2 器械划船', w: 35 },
+      'C3_保加利亞分腿蹲': { label: 'C3 保加利亞分腿蹲（單手）', w: 10 },
+      'C3_啞鈴弓步蹲': { label: 'C3 啞鈴弓步蹲（單手）', w: 10 },
+      'C4_側平舉': { label: 'C4 側平舉（單手）', w: 5 },
+      'C4_反向飛鳥': { label: 'C4 反向飛鳥（單手）', w: 5 }
+    };
+
+    const STORAGE_KEY = 'workout_8w_logs_v2';
+    const PRESET_KEY = 'workout_8w_presets_v1';
+
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let presets = JSON.parse(localStorage.getItem(PRESET_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_PRESET_WEIGHTS));
+
+    let currentWeek = 1;
+    let currentDay = 'A';
+    let timerSec = 0;
+    let timerId = null;
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    }
+
+    function savePresets() {
+      localStorage.setItem(PRESET_KEY, JSON.stringify(presets));
+    }
+
+    function resetDefaultPresets() {
+      if (!confirm('確定將初始預設重量恢復為系統推估值？')) return;
+      presets = JSON.parse(JSON.stringify(DEFAULT_PRESET_WEIGHTS));
+      savePresets();
+      renderPresets();
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('presetGrid');
+      grid.innerHTML = Object.keys(DEFAULT_PRESET_WEIGHTS).map(k => {
+        const item = presets[k] || DEFAULT_PRESET_WEIGHTS[k];
+        return `
+          <div class="preset-row">
+            <span>${item.label}</span>
+            <input class="preset-input" type="number" step="0.5" inputmode="decimal"
+              value="${item.w}" onchange="updatePreset('${k}', this.value)" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePreset(key, val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0) {
+        if (!presets[key]) presets[key] = { ...DEFAULT_PRESET_WEIGHTS[key] };
+        presets[key].w = num;
+        savePresets();
+      }
+    }
+
+    function getTargetReps(ex) {
+      const mid = Math.round((ex.repMin + ex.repMax) / 2);
+      return Math.min(10, mid);
+    }
+
+    function calcDecayedWeight(baseW, setIdx) {
+      if (setIdx === 0 || baseW <= 10) return baseW;
+      const factor = Math.max(0.82, 1 - 0.04 * setIdx);
+      const raw = baseW * factor;
+      return Math.round(raw * 2) / 2;
+    }
+
+    function fillSingleExercisePreset(exId) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      if (!ex) return;
+      const wObj = WEEKS[currentWeek - 1];
+      const effectiveSets = wObj.deload ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
+      const entry = getEntry(currentWeek, currentDay, ex.id, effectiveSets, ex.options);
+      const presetKey = ex.options ? `${ex.id}_${entry.variant || ex.options[0]}` : ex.id;
+      const basePresetW = presets[presetKey] ? parseFloat(presets[presetKey].w) : 0;
+      const weekFactor = wObj.deload ? 0.85 : 1;
+      const baseW = basePresetW > 0 ? Math.round(basePresetW * weekFactor * 2) / 2 : 0;
+      const targetReps = getTargetReps(ex);
+
+      const count = Math.max(entry.sets.length, effectiveSets);
+      entry.sets = Array.from({ length: count }, (_, idx) => ({
+        weight: baseW > 0 ? calcDecayedWeight(baseW, idx) : '',
+        reps: targetReps,
+        done: false
+      }));
+
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function clearSingleExercise(exId) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      if (!ex) return;
+      const wObj = WEEKS[currentWeek - 1];
+      const effectiveSets = wObj.deload ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
+      const entry = getEntry(currentWeek, currentDay, ex.id, effectiveSets, ex.options);
+      entry.sets = Array.from({ length: effectiveSets }, () => ({
+        weight: '',
+        reps: '',
+        done: false
+      }));
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function clearCurrentWeek() {
+      const wObj = WEEKS[currentWeek - 1];
+      if (!confirm(`確定要清除「${wObj.label}」所有訓練日（A、B、C）已填寫的資料嗎？`)) return;
+
+      ['A', 'B', 'C'].forEach(dayKey => {
+        PROGRAM[dayKey].items.forEach(ex => {
+          const effectiveSets = wObj.deload ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
+          const key = `W${currentWeek}_${dayKey}_${ex.id}`;
+          const prevVariant = logs[key]?.variant || (ex.options ? ex.options[0] : '');
+          logs[key] = {
+            variant: prevVariant,
+            sets: Array.from({ length: effectiveSets }, () => ({
+              weight: '',
+              reps: '',
+              done: false
+            }))
+          };
+        });
+      });
+
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function applyDefaultWeek1() {
+      if (currentWeek !== 1) {
+        const goW1 = confirm('目前不在第 1 週，是否切換到 W1 並填入預設第一周重量？');
+        if (!goW1) return;
+        currentWeek = 1;
+      }
+
+      ['A', 'B', 'C'].forEach(dayKey => {
+        PROGRAM[dayKey].items.forEach(ex => {
+          const entry = getEntry(1, dayKey, ex.id, ex.sets, ex.options);
+          const presetKey = ex.options ? `${ex.id}_${entry.variant || ex.options[0]}` : ex.id;
+          const baseW = presets[presetKey] ? parseFloat(presets[presetKey].w) : 0;
+          const targetReps = getTargetReps(ex);
+          entry.sets = Array.from({ length: ex.sets }, (_, idx) => ({
+            weight: baseW > 0 ? calcDecayedWeight(baseW, idx) : '',
+            reps: targetReps,
+            done: false
+          }));
+        });
+      });
+
+      saveLogs();
+      renderWeeks();
+      renderExercises();
+      renderVisualization();
+      alert('已將預設第一周重量（含後續組數衰減）與目標次數填入 W1！');
+    }
+
+    function getEntry(week, day, exId, defaultSets, options) {
+      const key = `W${week}_${day}_${exId}`;
+      if (!logs[key]) {
+        const setsArr = Array.from({ length: defaultSets }, () => ({ weight: '', reps: '', done: false }));
+        logs[key] = { sets: setsArr, variant: options ? options[0] : '' };
+      }
+      return logs[key];
+    }
+
+    function calcStats(entry) {
+      if (!entry || !entry.sets) return { maxW: 0, vol: 0, e1rm: 0, hasData: false };
+      let maxW = 0, vol = 0, e1rm = 0, hasData = false;
+      for (const s of entry.sets) {
+        const w = parseFloat(s.weight);
+        const r = parseFloat(s.reps);
+        if (w > 0 && r > 0) {
+          hasData = true;
+          if (w > maxW) maxW = w;
+          vol += w * r;
+          const est = w * (1 + r / 30);
+          if (est > e1rm) e1rm = est;
+        }
+      }
+      return { maxW, vol: Math.round(vol), e1rm: Math.round(e1rm * 10) / 10, hasData };
+    }
+
+    function toggleVizPanel() {
+      const panel = document.getElementById('vizPanel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        document.getElementById('vizDaySelect').value = currentDay;
+        renderVisualization();
+      }
+    }
+
+    function renderVisualization() {
+      const panel = document.getElementById('vizPanel');
+      if (!panel.classList.contains('open')) return;
+
+      const day = document.getElementById('vizDaySelect').value;
+      const metric = document.getElementById('vizMetricSelect').value;
+      const dayProg = PROGRAM[day];
+      const container = document.getElementById('vizContent');
+
+      const activeWeeks = WEEKS.filter(wObj => {
+        return dayProg.items.some(ex => {
+          const entry = logs[`W${wObj.w}_${day}_${ex.id}`];
+          return calcStats(entry).hasData;
+        });
+      });
+
+      if (activeWeeks.length === 0) {
+        container.innerHTML = `<div class="viz-empty">「${dayProg.title}」目前尚無任何週次產生有效訓練紀錄，填寫重量與次數後即可在此比較。</div>`;
+        return;
+      }
+
+      container.innerHTML = dayProg.items.map(ex => {
+        const weekPoints = activeWeeks
+          .map(wObj => {
+            const entry = logs[`W${wObj.w}_${day}_${ex.id}`];
+            const st = calcStats(entry);
+            const val = st[metric] || 0;
+            const label = entry && entry.variant ? `${wObj.label} (${entry.variant})` : wObj.label;
+            return { w: wObj.w, label, val };
+          })
+          .filter(pt => pt.val > 0);
+
+        if (weekPoints.length === 0) {
+          return `
+            <div class="viz-ex-block">
+              <div class="viz-ex-name">${ex.name}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">尚無已紀錄週次資料</div>
+            </div>
+          `;
+        }
+
+        const maxVal = Math.max(...weekPoints.map(p => p.val), 1);
+        const rowsHtml = weekPoints.map(pt => {
+          const pct = Math.max(6, Math.round((pt.val / maxVal) * 100));
+          return `
+            <div class="bar-row">
+              <span style="color:var(--muted);">${pt.label}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              <span class="bar-val">${pt.val} kg</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="viz-ex-block">
+            <div class="viz-ex-name">${ex.name}</div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function fmtDiff(curr, prev, unit = '') {
+      if (prev === 0 && curr === 0) return `<span class="flat">無紀錄</span>`;
+      if (prev === 0 && curr > 0) return `<span class="pos">新紀錄 ${curr}${unit}</span>`;
+      const diff = Math.round((curr - prev) * 10) / 10;
+      if (diff > 0) return `<span class="pos">+${diff}${unit}</span>`;
+      if (diff < 0) return `<span class="neg">${diff}${unit}</span>`;
+      return `<span class="flat">持平 (${curr}${unit})</span>`;
+    }
+
+    function renderWeeks() {
+      const strip = document.getElementById('weekStrip');
+      strip.innerHTML = WEEKS.map(w => `
+        <button class="week-btn ${w.w === currentWeek ? 'active' : ''}" onclick="selectWeek(${w.w})">
+          ${w.rpeSummary}
+        </button>
+      `).join('');
+
+      const wObj = WEEKS[currentWeek - 1];
+      document.getElementById('weekPill').textContent = wObj.rpeSummary;
+      const banner = document.getElementById('weekBanner');
+      banner.className = `banner ${wObj.deload ? 'deload' : ''}`;
+      banner.innerHTML = `
+        <strong>${PROGRAM[currentDay].title}</strong><br>
+        <span class="rpe-badge">本週訓練目標：${wObj.rpeSummary}</span><br>
+        <span style="display:inline-block;margin-top:4px;">${wObj.note}</span>
+      `;
+    }
+
+    function selectWeek(w) {
+      currentWeek = w;
+      renderWeeks();
+      renderExercises();
+    }
+
+    function selectDay(d) {
+      currentDay = d;
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.day === d);
+      });
+      renderWeeks();
+      renderExercises();
+    }
+
+    function renderExercises() {
+      const list = document.getElementById('exerciseList');
+      const dayProg = PROGRAM[currentDay];
+      const wObj = WEEKS[currentWeek - 1];
+
+      list.innerHTML = dayProg.items.map(ex => {
+        const effectiveSets = wObj.deload ? Math.max(1, Math.ceil(ex.sets / 2)) : ex.sets;
+        const entry = getEntry(currentWeek, currentDay, ex.id, effectiveSets, ex.options);
+
+        const currStats = calcStats(entry);
+        let compareHtml = '';
+        if (currentWeek > 1) {
+          const prevEntry = logs[`W${currentWeek - 1}_${currentDay}_${ex.id}`];
+          const prevStats = calcStats(prevEntry);
+          compareHtml = `
+            <div class="compare-box">
+              <span>對比 W${currentWeek - 1}：</span>
+              <span>最大重 ${fmtDiff(currStats.maxW, prevStats.maxW, 'kg')}</span>
+              <span>總量 ${fmtDiff(currStats.vol, prevStats.vol, 'kg')}</span>
+              <span>估1RM ${fmtDiff(currStats.e1rm, prevStats.e1rm, 'kg')}</span>
+            </div>
+          `;
+        } else {
+          compareHtml = `
+            <div class="compare-box">
+              <span class="flat">W1 基準週：最大重 ${currStats.maxW}kg · 總量 ${currStats.vol}kg · 估1RM ${currStats.e1rm}kg</span>
+            </div>
+          `;
+        }
+
+        const variantHtml = ex.options ? `
+          <select class="variant-select" onchange="changeVariant('${ex.id}', this.value)">
+            ${ex.options.map(opt => `<option value="${opt}" ${entry.variant === opt ? 'selected' : ''}>選擇：${opt}</option>`).join('')}
+          </select>
+        ` : '';
+
+        const setsHtml = entry.sets.map((s, idx) => `
+          <div class="set-row">
+            <div class="set-label">第${idx + 1}組</div>
+            <input class="num-input" type="number" step="0.5" inputmode="decimal" placeholder="重量 kg"
+              value="${s.weight}" onchange="updateSet('${ex.id}', ${idx}, 'weight', this.value)" />
+            <input class="num-input" type="number" inputmode="numeric" placeholder="次數"
+              value="${s.reps}" onchange="updateSet('${ex.id}', ${idx}, 'reps', this.value)" />
+            <button class="done-btn ${s.done ? 'checked' : ''}" onclick="toggleDone('${ex.id}', ${idx}, ${ex.rest})">✓</button>
+          </div>
+        `).join('');
+
+        const canRemove = entry.sets.length > 1;
+
+        return `
+          <div class="ex-card">
+            <div class="ex-title">${ex.name}</div>
+            <div class="ex-meta">目標：${effectiveSets}組 × ${ex.reps}｜${ex.restText}</div>
+            ${variantHtml}
+            ${compareHtml}
+            <div class="sets-table">${setsHtml}</div>
+            <div class="card-actions">
+              <div class="action-group">
+                <button class="mini-btn" onclick="addSet('${ex.id}')">+ 加一組</button>
+                <button class="mini-btn" onclick="removeSet('${ex.id}')" ${canRemove ? '' : 'disabled'}>- 減一組</button>
+                <button class="mini-btn highlight" onclick="fillSingleExercisePreset('${ex.id}')">帶入預設重量</button>
+                <button class="mini-btn danger-btn" onclick="clearSingleExercise('${ex.id}')">清除資料</button>
+              </div>
+              <span style="font-size:0.76rem;color:var(--muted)">總量：${currStats.vol} kg（${entry.sets.length}組）</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      saveLogs();
+    }
+
+    function changeVariant(exId, val) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      const entry = getEntry(currentWeek, currentDay, exId, ex.sets, ex.options);
+      entry.variant = val;
+      saveLogs();
+      renderVisualization();
+    }
+
+    function updateSet(exId, idx, field, val) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      const entry = getEntry(currentWeek, currentDay, exId, ex.sets, ex.options);
+      entry.sets[idx][field] = val;
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function toggleDone(exId, idx, restSec) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      const entry = getEntry(currentWeek, currentDay, exId, ex.sets, ex.options);
+      const nextDone = !entry.sets[idx].done;
+      entry.sets[idx].done = nextDone;
+      saveLogs();
+      renderExercises();
+      if (nextDone && restSec > 0) {
+        startRest(restSec);
+      }
+    }
+
+    function addSet(exId) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      const entry = getEntry(currentWeek, currentDay, exId, ex.sets, ex.options);
+      const last = entry.sets[entry.sets.length - 1] || { weight: '', reps: '' };
+      entry.sets.push({ weight: last.weight, reps: last.reps, done: false });
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function removeSet(exId) {
+      const ex = PROGRAM[currentDay].items.find(i => i.id === exId);
+      const entry = getEntry(currentWeek, currentDay, exId, ex.sets, ex.options);
+      if (entry.sets.length <= 1) return;
+      entry.sets.pop();
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function copyLastWeek() {
+      if (currentWeek === 1) {
+        alert('目前是第 1 週，請使用「帶入預設第一周重量」。');
+        return;
+      }
+      const wObj = WEEKS[currentWeek - 1];
+      const factor = wObj.deload ? 0.85 : 1;
+      PROGRAM[currentDay].items.forEach(ex => {
+        const prev = logs[`W${currentWeek - 1}_${currentDay}_${ex.id}`];
+        if (prev && prev.sets) {
+          const curr = getEntry(currentWeek, currentDay, ex.id, prev.sets.length, ex.options);
+          curr.sets = prev.sets.map(ps => {
+            const pw = parseFloat(ps?.weight);
+            return {
+              weight: pw > 0 ? Math.round(pw * factor * 2) / 2 : (ps?.weight || ''),
+              reps: ps?.reps || '',
+              done: false
+            };
+          });
+        }
+      });
+      saveLogs();
+      renderExercises();
+      renderVisualization();
+    }
+
+    function startRest(sec) {
+      clearInterval(timerId);
+      timerSec = sec;
+      updateTimerText();
+      timerId = setInterval(() => {
+        timerSec--;
+        updateTimerText();
+        if (timerSec <= 0) {
+          clearInterval(timerId);
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+      }, 1000);
+    }
+
+    function addRest(sec) {
+      timerSec += sec;
+      updateTimerText();
+      if (!timerId && timerSec > 0) startRest(timerSec);
+    }
+
+    function stopRest() {
+      clearInterval(timerId);
+      timerId = null;
+      timerSec = 0;
+      updateTimerText();
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(Math.max(0, timerSec) / 60)).padStart(2, '0');
+      const s = String(Math.max(0, timerSec) % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function exportData() {
+      const payload = { logs, presets };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `workout-8w-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.logs) {
+            logs = parsed.logs;
+            if (parsed.presets) presets = parsed.presets;
+          } else {
+            logs = parsed;
+          }
+          saveLogs();
+          savePresets();
+          renderPresets();
+          renderExercises();
+          renderVisualization();
+          alert('匯入完成');
+        } catch {
+          alert('JSON 格式不正確');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    renderPresets();
+    renderWeeks();
+    renderExercises();
+  </script>
+</body>
+</html>
