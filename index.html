@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>8週重訓紀錄與進步追蹤</title>
+  <title>8週增肌重訓進度追蹤</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -256,7 +256,7 @@
     }
     .bar-row {
       display: grid;
-      grid-template-columns: 78px 1fr 78px;
+      grid-template-columns: 96px 1fr 76px;
       gap: 8px;
       align-items: center;
       margin-bottom: 6px;
@@ -414,7 +414,7 @@
 <body>
   <header>
     <h1>
-      <span>8週重訓進度追蹤</span>
+      <span>8週增肌重訓進度追蹤</span>
       <span class="pill" id="weekPill">W1 基準(RPE7.5)</span>
     </h1>
     <div class="week-strip" id="weekStrip"></div>
@@ -435,7 +435,7 @@
     </summary>
     <div class="preset-body">
       <div class="preset-note">
-        推估基準：深蹲 60kg×8、硬舉 70kg×6–8、臥推 40kg×8（W1 以 RPE 7.5 抓保留約 2.5 下餘裕）。修改數值後會自動儲存，點擊「帶入預設第一周重量」或各動作的「帶入預設重量」即可套用。
+        推估基準：深蹲 60kg×8、硬舉 70kg×6–8、臥推 40kg×8（W1 以 RPE 7.5 抓保留約 2.5 下餘裕；C1 上斜臥推依平板約 85–90% 推估）。修改後自動儲存，可點擊「帶入預設第一周重量」或各動作的「帶入預設重量」套用。
       </div>
       <div class="preset-grid" id="presetGrid"></div>
       <div style="margin-top:8px;display:flex;gap:8px;">
@@ -493,44 +493,45 @@
 
   <script>
     const WEEKS = [
-      { w: 1, label: 'W1', rpeSummary: 'W1 基準(RPE7.5)', deload: false, note: '建立基準重量與動作控制，每組保留約 2.5 下餘裕。' },
-      { w: 2, label: 'W2', rpeSummary: 'W2 累積(RPE8)', deload: false, note: '微幅增加重量或次數，維持穩定技術與節奏。' },
-      { w: 3, label: 'W3', rpeSummary: 'W3 累積(RPE8.5)', deload: false, note: '提高訓練量與強度，注意關節與疲勞累積。' },
-      { w: 4, label: 'W4', rpeSummary: 'W4 驗收(RPE9)', deload: false, note: '第一階段驗收週，檢視主項重量與次數突破。' },
-      { w: 5, label: 'W5', rpeSummary: 'W5 突破(RPE8.5)', deload: false, note: '進入第二循環，重新累積並尋找突破空間。' },
-      { w: 6, label: 'W6', rpeSummary: 'W6 突破(RPE9)', deload: false, note: '強度推升，嚴格執行組間休息時間。' },
-      { w: 7, label: 'W7', rpeSummary: 'W7 衝刺(RPE9.5)', deload: false, note: '最高強度衝刺週，注意熱身與安全保護。' },
-      { w: 8, label: 'W8', rpeSummary: 'W8 減量(降重15%/砍半組)', deload: true, note: '減量恢復週：重量約降 15%、組數減半，徹底消除疲勞。' }
+      { w: 1, label: 'W1', rpeSummary: 'W1 基準(RPE7.5)', deload: false, note: '建立基準重量與控制節奏，每組保留約 2.5 下餘裕。' },
+      { w: 2, label: 'W2', rpeSummary: 'W2 累積(RPE8)', deload: false, note: '在相同重量下多做 1–2 下，或微幅加重量，保留約 2 下餘裕。' },
+      { w: 3, label: 'W3', rpeSummary: 'W3 累積(RPE8.5)', deload: false, note: '推升訓練量與張力，保留約 1.5 下餘裕，不硬拚力竭。' },
+      { w: 4, label: 'W4', rpeSummary: 'W4 驗收(RPE8.5)', deload: false, note: '第一階段驗收週，檢視各動作重量與總訓練量成長。' },
+      { w: 5, label: 'W5', rpeSummary: 'W5 突破(RPE8)', deload: false, note: '進入第二循環，微調主項重量並穩固動作品質。' },
+      { w: 6, label: 'W6', rpeSummary: 'W6 突破(RPE8.5)', deload: false, note: '提高有效組數與強度，嚴格執行組間休息時間。' },
+      { w: 7, label: 'W7', rpeSummary: 'W7 衝刺(RPE8.5-9)', deload: false, note: '主項可達 RPE 8.5–9（約留 1–1.5 下），輔助項維持 RPE 8.5。' },
+      { w: 8, label: 'W8', rpeSummary: 'W8 減量(降重10%/砍半組)', deload: true, note: '減量恢復週：重量約降 10%、組數減半，徹底消除累積疲勞。' }
     ];
 
     const PROGRAM = {
       A: {
         title: '訓練日 A：下肢力量・水平推拉・中束&三頭',
         items: [
-          { id: 'A1', name: '1. 槓鈴背蹲舉 (力量主項)', sets: 4, repMin: 5, repMax: 8, reps: '5–8下', rest: 165, restText: '休 150–180s' },
-          { id: 'A2', name: '2. 平板啞鈴臥推', sets: 4, repMin: 8, repMax: 12, reps: '8–12下', rest: 90, restText: '休 90s（目標 3–4組）' },
-          { id: 'A3', name: '3. 坐姿划船', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
-          { id: 'A4A', name: '4A. 啞鈴側平舉 (中束)', sets: 3, repMin: 12, repMax: 15, reps: '12–15下', rest: 0, restText: '接 4B 不休' },
-          { id: 'A4B', name: '4B. 繩索三頭肌下壓 (三頭補強)', sets: 3, repMin: 10, repMax: 15, reps: '10–15下', rest: 75, restText: '做完休 75s' }
+          { id: 'A1', name: '1. 槓鈴背蹲舉 (力量主項)', sets: 4, repMin: 6, repMax: 8, reps: '6–8下', rest: 165, restText: '休 150–180s' },
+          { id: 'A2', name: '2. 平板啞鈴臥推', sets: 4, repMin: 8, repMax: 12, reps: '8–12下', rest: 90, restText: '休 90s' },
+          { id: 'A3', name: '3. 坐姿划船', sets: 4, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
+          { id: 'A4A', name: '4A. 啞鈴側平舉 (中束)', sets: 4, repMin: 12, repMax: 15, reps: '12–15下', rest: 0, restText: '接 4B 不休' },
+          { id: 'A4B', name: '4B. 繩索三頭肌下壓 (三頭補強)', sets: 4, repMin: 10, repMax: 15, reps: '10–15下', rest: 75, restText: '做完休 75s' }
         ]
       },
       B: {
         title: '訓練日 B：後側鏈力量・垂直拉・腿推・後束&二頭',
         items: [
-          { id: 'B1', name: '1. 羅馬尼亞硬舉 RDL (力量主項)', sets: 4, repMin: 6, repMax: 8, reps: '6–8下', rest: 150, restText: '休 150s（目標 3–4組）' },
-          { id: 'B2', name: '2. 滑輪下拉', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
-          { id: 'B3', name: '3. 腿推機', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
-          { id: 'B4A', name: '4A. 反向飛鳥 (後束)', sets: 3, repMin: 12, repMax: 15, reps: '12–15下', rest: 0, restText: '接 4B 不休' },
-          { id: 'B4B', name: '4B. 啞鈴二頭肌彎舉 (二頭補強)', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 75, restText: '做完休 75s' }
+          { id: 'B1', name: '1. 羅馬尼亞硬舉 RDL (力量主項)', sets: 4, repMin: 6, repMax: 8, reps: '6–8下', rest: 150, restText: '休 150s' },
+          { id: 'B2', name: '2. 滑輪下拉', sets: 4, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s' },
+          { id: 'B3', name: '3. 腿推機', sets: 4, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s（3–4組）' },
+          { id: 'B4A', name: '4A. 反向飛鳥 (後束)', sets: 4, repMin: 12, repMax: 15, reps: '12–15下', rest: 0, restText: '接 4B 不休' },
+          { id: 'B4B', name: '4B. 啞鈴二頭肌彎舉 (二頭補強)', sets: 4, repMin: 10, repMax: 12, reps: '10–12下', rest: 75, restText: '做完休 75s' }
         ]
       },
       C: {
-        title: '訓練日 C：上肢推舉力量・划船・單邊下肢・肩部微調',
+        title: '訓練日 C：上斜推舉・划船・單邊下肢・腿後/肩部補強',
         items: [
-          { id: 'C1', name: '1. 上肢力量主項', sets: 4, repMin: 6, repMax: 8, reps: '6–8下', rest: 150, restText: '休 150s', options: ['槓鈴臥推', '站姿槓鈴肩推'] },
-          { id: 'C2', name: '2. 划船訓練', sets: 3, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s', options: ['單手啞鈴划船', '器械划船'] },
+          { id: 'C1', name: '1. 上胸推舉主項（椅背約30°）', sets: 4, repMin: 6, repMax: 10, reps: '6–10下', rest: 150, restText: '休 150s（3–4組）', options: ['上斜槓鈴臥推', '上斜啞鈴臥推'] },
+          { id: 'C2', name: '2. 划船訓練', sets: 4, repMin: 10, repMax: 12, reps: '10–12下', rest: 90, restText: '休 90s（3–4組）', options: ['單手啞鈴划船', '器械划船'] },
           { id: 'C3', name: '3. 單邊下肢訓練', sets: 3, repMin: 8, repMax: 10, reps: '每側 8–10下', rest: 105, restText: '休 90–120s', options: ['保加利亞分腿蹲', '啞鈴弓步蹲'] },
-          { id: 'C4', name: '4. 肩部微調（視恢復擇一）', sets: 2, repMin: 12, repMax: 15, reps: '12–15下', rest: 60, restText: '休 60s', options: ['側平舉', '反向飛鳥'] }
+          { id: 'C4', name: '4. 腿後側補強', sets: 3, repMin: 10, repMax: 15, reps: '10–15下', rest: 75, restText: '休 75s', options: ['坐姿腿後勾', '俯身腿後勾'] },
+          { id: 'C5', name: '5. 肩部微調（補齊弱項）', sets: 3, repMin: 12, repMax: 15, reps: '12–15下', rest: 60, restText: '休 60s（2–3組）', options: ['側平舉', '反向飛鳥'] }
         ]
       }
     };
@@ -546,18 +547,20 @@
       'B3': { label: 'B3 腿推機', w: 80 },
       'B4A': { label: 'B4A 反向飛鳥（單手）', w: 5 },
       'B4B': { label: 'B4B 啞鈴二頭肌彎舉（單手）', w: 7.5 },
-      'C1_槓鈴臥推': { label: 'C1 槓鈴臥推', w: 40 },
-      'C1_站姿槓鈴肩推': { label: 'C1 站姿槓鈴肩推', w: 25 },
+      'C1_上斜槓鈴臥推': { label: 'C1 上斜槓鈴臥推', w: 35 },
+      'C1_上斜啞鈴臥推': { label: 'C1 上斜啞鈴臥推（單手）', w: 12 },
       'C2_單手啞鈴划船': { label: 'C2 單手啞鈴划船', w: 15 },
       'C2_器械划船': { label: 'C2 器械划船', w: 35 },
       'C3_保加利亞分腿蹲': { label: 'C3 保加利亞分腿蹲（單手）', w: 10 },
       'C3_啞鈴弓步蹲': { label: 'C3 啞鈴弓步蹲（單手）', w: 10 },
-      'C4_側平舉': { label: 'C4 側平舉（單手）', w: 5 },
-      'C4_反向飛鳥': { label: 'C4 反向飛鳥（單手）', w: 5 }
+      'C4_坐姿腿後勾': { label: 'C4 坐姿腿後勾', w: 25 },
+      'C4_俯身腿後勾': { label: 'C4 俯身腿後勾', w: 20 },
+      'C5_側平舉': { label: 'C5 側平舉（單手）', w: 5 },
+      'C5_反向飛鳥': { label: 'C5 反向飛鳥（單手）', w: 5 }
     };
 
-    const STORAGE_KEY = 'workout_8w_logs_v2';
-    const PRESET_KEY = 'workout_8w_presets_v1';
+    const STORAGE_KEY = 'workout_8w_logs_v3';
+    const PRESET_KEY = 'workout_8w_presets_v2';
 
     let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     let presets = JSON.parse(localStorage.getItem(PRESET_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_PRESET_WEIGHTS));
@@ -625,7 +628,7 @@
       const entry = getEntry(currentWeek, currentDay, ex.id, effectiveSets, ex.options);
       const presetKey = ex.options ? `${ex.id}_${entry.variant || ex.options[0]}` : ex.id;
       const basePresetW = presets[presetKey] ? parseFloat(presets[presetKey].w) : 0;
-      const weekFactor = wObj.deload ? 0.85 : 1;
+      const weekFactor = wObj.deload ? 0.90 : 1;
       const baseW = basePresetW > 0 ? Math.round(basePresetW * weekFactor * 2) / 2 : 0;
       const targetReps = getTargetReps(ex);
 
@@ -707,7 +710,7 @@
       renderWeeks();
       renderExercises();
       renderVisualization();
-      alert('已將預設第一周重量（含後續組數衰減）與目標次數填入 W1！');
+      alert('已將增肌版預設第一周重量（含後續組數衰減）與目標次數填入 W1！');
     }
 
     function getEntry(week, day, exId, defaultSets, options) {
@@ -976,11 +979,12 @@
         return;
       }
       const wObj = WEEKS[currentWeek - 1];
-      const factor = wObj.deload ? 0.85 : 1;
+      const factor = wObj.deload ? 0.90 : 1;
       PROGRAM[currentDay].items.forEach(ex => {
         const prev = logs[`W${currentWeek - 1}_${currentDay}_${ex.id}`];
         if (prev && prev.sets) {
           const curr = getEntry(currentWeek, currentDay, ex.id, prev.sets.length, ex.options);
+          curr.variant = prev.variant || curr.variant;
           curr.sets = prev.sets.map(ps => {
             const pw = parseFloat(ps?.weight);
             return {
@@ -1035,7 +1039,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `workout-8w-backup.json`;
+      a.download = `workout-8w-hypertrophy-backup.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
